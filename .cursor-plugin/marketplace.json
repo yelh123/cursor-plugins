@@ -1,6 +1,6 @@
 {
   "name": "cursor-plugins",
-  "owner": { "name": "Your Org" },
+  "owner": { "name": "CITYBOX" },
   "metadata": { "description": "Cursor 插件集合" },
   "plugins": [
     {
