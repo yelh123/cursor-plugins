@@ -1,0 +1,9 @@
+{
+  "name": "cursor-plugins-install",
+  "version": "1.0.0",
+  "description": "将 cursor-plugins 中的插件安装到目标项目的 .cursor/ 目录",
+  "private": true,
+  "bin": {
+    "cursor-plugins-install": "./scripts/install-plugins.js"
+  }
+}

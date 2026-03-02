@@ -61,6 +61,51 @@ git submodule update --init --recursive
 
 ---
 
+## 自动安装插件到项目 .cursor/（推荐）
+
+若 Cursor 未自动识别 `.cursor/plugins/` 下的多插件仓库，可将插件内容安装到目标项目的 `.cursor/rules/`、`.cursor/agents/` 等目录，由 Cursor 按项目级规则加载。
+
+本仓提供 **Node 脚本**，跨平台（Mac / Linux / Windows），仅用 Node 内置模块，无需 `npm install`。脚本会按 `marketplace.json` 安装**所有已列出的插件**，每个插件的 rules、agents、skills、commands 会以「插件名__」为前缀写入，避免多插件重名覆盖。支持通过 **npx** 直接运行。
+
+### 用法
+
+**方式一：npx（推荐）**
+
+在主仓根目录（已添加本仓为 submodule 并拉取后）执行，将插件安装到当前项目：
+
+```bash
+npx .cursor/plugins/cursor-plugins
+```
+
+指定目标项目路径：
+
+```bash
+npx .cursor/plugins/cursor-plugins /path/to/你的项目根
+```
+
+或使用 `--` 传参：
+
+```bash
+npx .cursor/plugins/cursor-plugins -- /path/to/你的项目根
+```
+
+未 clone 主仓、直接从 Git 安装到当前目录（将 `<仓库 URL>` 替换为实际地址）：
+
+```bash
+npx git+https://codeup.aliyun.com/xxx/cursor-plugins.git
+```
+
+**方式二：node**
+
+```bash
+node .cursor/plugins/cursor-plugins/scripts/install-plugins.js
+node .cursor/plugins/cursor-plugins/scripts/install-plugins.js /path/to/你的项目根
+```
+
+安装后，目标项目的 `.cursor/rules/`、`.cursor/agents/` 等会包含各插件内容（如 `docs-openspec-manual__docs-openspec-manual.mdc`）。**每次拉取本仓更新（如 `git submodule update --remote ...`）后，建议再执行一次安装命令**，以同步最新规则与 agents。
+
+---
+
 ## 在本仓中新增插件
 
 1. 在仓库根目录下新建插件子目录，例如 `my-new-plugin/`，内含：
