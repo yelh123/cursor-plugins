@@ -1,0 +1,7 @@
+{
+  "name": "docs-openspec-manual",
+  "version": "1.0.0",
+  "description": "OpenSpec 规格与用户手册工作流：spec-writer、manual-updater，以及归档后自动更新用户操作手册的规则",
+  "author": { "name": "CityBoxUni" },
+  "keywords": ["openspec", "spec", "documentation", "user-manual", "cursor-agents"]
+}

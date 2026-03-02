@@ -1,0 +1,12 @@
+{
+  "name": "cursor-plugins",
+  "owner": { "name": "Your Org" },
+  "metadata": { "description": "Cursor 插件集合" },
+  "plugins": [
+    {
+      "name": "docs-openspec-manual",
+      "source": "cursor-docs-openspec-plugin",
+      "description": "OpenSpec 规格与用户手册工作流"
+    }
+  ]
+}

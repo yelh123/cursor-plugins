@@ -1,0 +1,15 @@
+---
+description: OpenSpec 规格与用户手册工作流；归档后默认更新对应应用的用户操作手册。
+alwaysApply: true
+---
+
+## 规格与文档（OpenSpec）
+
+- 仓库根存在 **openspec/**，行为规格以 **openspec/specs/** 为单一事实来源；新功能通过 OpenSpec 流程：在 **openspec/changes/** 下创建 change（proposal、tasks、spec 增量），实现完成后执行 `openspec archive <change-id>`。
+- 各应用可保留 **docs/manual/** 存放用户操作手册；不再要求与 openspec 双写 docs/prd、docs/spec。
+- 技术使用类文档（SDK、组件 README 等）保留在项目根或对应源码目录，不放入 openspec。
+
+## agent 任务完成后
+
+- 功能完成后应通过 OpenSpec 更新规格：新增/修改能力时在 openspec/changes/ 下创建或更新 change，实现完成后执行 `openspec archive <change-id>`；或使用 spec-writer 生成 OpenSpec 格式的 spec 内容。
+- **归档后更新用户手册**：执行 `openspec archive` 之后，默认应接着根据该变更更新对应应用的 `docs/manual/用户操作手册.md`（若存在）；可委托 manual-updater 执行。用户若说「这次不用更新手册」则跳过。
