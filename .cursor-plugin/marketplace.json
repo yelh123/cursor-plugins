@@ -6,7 +6,8 @@
     {
       "name": "docs-openspec-manual",
       "source": "cursor-docs-openspec-plugin",
-      "description": "OpenSpec 规格与用户手册工作流"
+      "description": "OpenSpec 规格与用户手册工作流",
+      "requiresOpenspec": true
     }
   ]
 }

@@ -173,6 +173,7 @@ function main() {
   const manifest = loadManifest(targetRoot);
   let totalFiles = 0;
   const conflicts = [];
+  const openspecWarnPlugins = [];
   for (const entry of plugins) {
     const name = entry.name;
     const source = typeof entry.source === 'string' ? entry.source : (entry.source && entry.source.path);
@@ -188,6 +189,12 @@ function main() {
     const n = installPlugin(sourcePath, targetRoot, name, manifest, conflicts);
     totalFiles += n;
     if (n) console.log('  已安装插件:', name, '(', n, '个组件 )');
+    if (n && entry.requiresOpenspec) {
+      const openspecDir = path.join(targetRoot, 'openspec');
+      if (!fs.existsSync(openspecDir) || !fs.statSync(openspecDir).isDirectory()) {
+        openspecWarnPlugins.push(name);
+      }
+    }
   }
 
   saveManifest(targetRoot, manifest);
@@ -200,6 +207,14 @@ function main() {
       console.log('  - 插件', c.pluginName + ':', c.sourceRelative, '→', c.destPath);
     }
     console.log('  可从插件仓库对应路径拷贝到上述目标路径，或保留现有文件。');
+  }
+
+  if (openspecWarnPlugins.length > 0) {
+    console.log('');
+    console.log('提示：以下插件依赖 OpenSpec，但未检测到项目已初始化 OpenSpec（项目根无 openspec/ 目录）：');
+    openspecWarnPlugins.forEach(function (p) { console.log('  -', p); });
+    console.log('  使用前请先执行：npm install -g @fission-ai/openspec@latest');
+    console.log('  然后在项目根目录执行：openspec init');
   }
 }
 

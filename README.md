@@ -107,7 +107,7 @@ node .cursor/plugins/cursor-plugins/scripts/install-plugins.js
 node .cursor/plugins/cursor-plugins/scripts/install-plugins.js /path/to/你的项目根
 ```
 
-安装后，目标项目的 `.cursor/rules/`、`.cursor/agents/` 等会包含各插件内容（按插件内原文件名，如 `docs-openspec-manual.mdc`、`opsx-propose.md`）。**每次拉取本仓更新（如 `git submodule update --remote ...`）后，再执行一次安装命令即可覆盖更新已安装文件。**若出现「以下目标已存在且非本脚本上次安装，已跳过」的提示，表示该路径为自建或其它来源，可按提示从本仓拷贝或保留现有文件。
+安装后，目标项目的 `.cursor/rules/`、`.cursor/agents/` 等会包含各插件内容（按插件内原文件名，如 `docs-openspec-manual.mdc`）。**每次拉取本仓更新（如 `git submodule update --remote ...`）后，再执行一次安装命令即可覆盖更新已安装文件。**若出现「以下目标已存在且非本脚本上次安装，已跳过」的提示，表示该路径为自建或其它来源，可按提示从本仓拷贝或保留现有文件。
 
 ---
 
