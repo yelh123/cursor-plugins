@@ -65,7 +65,11 @@ git submodule update --init --recursive
 
 若 Cursor 未自动识别 `.cursor/plugins/` 下的多插件仓库，可将插件内容安装到目标项目的 `.cursor/rules/`、`.cursor/agents/` 等目录，由 Cursor 按项目级规则加载。
 
-本仓提供 **Node 脚本**，跨平台（Mac / Linux / Windows），仅用 Node 内置模块，无需 `npm install`。脚本会按 `marketplace.json` 安装**所有已列出的插件**，每个插件的 rules、agents、skills、commands 会以「插件名__」为前缀写入，避免多插件重名覆盖。支持通过 **npx** 直接运行。
+本仓提供 **Node 脚本**，跨平台（Mac / Linux / Windows），仅用 Node 内置模块，无需 `npm install`。脚本会按 `marketplace.json` 安装**所有已列出的插件**：
+
+- **写入方式**：每个插件的 rules、agents、skills、commands 按**原文件名**写入目标 `.cursor/`，不加前缀。
+- **同名冲突**：若目标路径已存在同名文件或目录，该条**不会覆盖**，安装结束后会列出冲突项，由你按需从插件仓库手动拷贝或保留现有文件。
+- 支持通过 **npx** 直接运行。
 
 ### 用法
 
@@ -102,7 +106,7 @@ node .cursor/plugins/cursor-plugins/scripts/install-plugins.js
 node .cursor/plugins/cursor-plugins/scripts/install-plugins.js /path/to/你的项目根
 ```
 
-安装后，目标项目的 `.cursor/rules/`、`.cursor/agents/` 等会包含各插件内容（如 `docs-openspec-manual__docs-openspec-manual.mdc`）。**每次拉取本仓更新（如 `git submodule update --remote ...`）后，建议再执行一次安装命令**，以同步最新规则与 agents。
+安装后，目标项目的 `.cursor/rules/`、`.cursor/agents/` 等会包含各插件内容（按插件内原文件名，如 `docs-openspec-manual.mdc`、`opsx-propose.md`）。若安装时出现「以下目标已存在同名文件，已跳过安装」的提示，可按提示中的路径从本仓对应插件目录拷贝到目标，或保留现有文件。**每次拉取本仓更新（如 `git submodule update --remote ...`）后，建议再执行一次安装命令**，以同步最新规则与 agents。
 
 ---
 

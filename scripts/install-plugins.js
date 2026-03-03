@@ -2,7 +2,7 @@
 /**
  * 将 cursor-plugins 仓库中的插件安装到目标项目的 .cursor/ 目录。
  * 支持多插件：按 marketplace.json 遍历，每个插件的 rules/agents/skills/commands
- * 会以「插件名__」为前缀写入，避免多插件重名覆盖。
+ * 直接按原文件名写入，不加前缀（多插件若有同名文件会互相覆盖）。
  *
  * 用法（在目标项目根目录执行）：
  *   npx .cursor/plugins/cursor-plugins
@@ -52,28 +52,34 @@ function copyFile(src, dest) {
   fs.copyFileSync(src, dest);
 }
 
-function copyFlatDir(pluginName, sourceDir, targetDir) {
+function copyFlatDir(sourceDir, targetDir, component, pluginName, conflicts) {
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) return 0;
   let count = 0;
   for (const name of fs.readdirSync(sourceDir)) {
     const src = path.join(sourceDir, name);
-    if (fs.statSync(src).isFile()) {
-      const base = path.basename(name);
-      const prefixed = `${pluginName}__${base}`;
-      copyFile(src, path.join(targetDir, prefixed));
-      count++;
+    if (!fs.statSync(src).isFile()) continue;
+    const dest = path.join(targetDir, name);
+    if (fs.existsSync(dest)) {
+      conflicts.push({ pluginName, component, sourceRelative: `${component}/${name}`, destPath: dest });
+      continue;
     }
+    copyFile(src, dest);
+    count++;
   }
   return count;
 }
 
-function copySkillsDir(pluginName, sourceDir, targetDir) {
+function copySkillsDir(sourceDir, targetDir, pluginName, conflicts) {
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) return 0;
   let count = 0;
   for (const subdir of fs.readdirSync(sourceDir)) {
     const srcSub = path.join(sourceDir, subdir);
     if (!fs.statSync(srcSub).isDirectory()) continue;
-    const destSub = path.join(targetDir, `${pluginName}__${subdir}`);
+    const destSub = path.join(targetDir, subdir);
+    if (fs.existsSync(destSub)) {
+      conflicts.push({ pluginName, component: 'skills', sourceRelative: `skills/${subdir}/`, destPath: destSub });
+      continue;
+    }
     ensureDir(destSub);
     copyDirRecursive(srcSub, destSub);
     count++;
@@ -94,7 +100,7 @@ function copyDirRecursive(srcDir, destDir) {
   }
 }
 
-function installPlugin(pluginName, sourcePath, targetRoot) {
+function installPlugin(sourcePath, targetRoot, pluginName, conflicts) {
   const cursorDir = path.join(targetRoot, '.cursor');
   let total = 0;
 
@@ -103,10 +109,10 @@ function installPlugin(pluginName, sourcePath, targetRoot) {
     const destComp = path.join(cursorDir, comp);
 
     if (comp === 'skills') {
-      const n = copySkillsDir(pluginName, srcComp, destComp);
+      const n = copySkillsDir(srcComp, destComp, pluginName, conflicts);
       if (n) total += n;
     } else {
-      const n = copyFlatDir(pluginName, srcComp, destComp);
+      const n = copyFlatDir(srcComp, destComp, comp, pluginName, conflicts);
       if (n) total += n;
     }
   }
@@ -127,6 +133,7 @@ function main() {
   }
 
   let totalFiles = 0;
+  const conflicts = [];
   for (const entry of plugins) {
     const name = entry.name;
     const source = typeof entry.source === 'string' ? entry.source : (entry.source && entry.source.path);
@@ -139,12 +146,21 @@ function main() {
       console.warn('跳过：插件目录不存在:', sourcePath);
       continue;
     }
-    const n = installPlugin(name, sourcePath, targetRoot);
+    const n = installPlugin(sourcePath, targetRoot, name, conflicts);
     totalFiles += n;
     if (n) console.log('  已安装插件:', name, '(', n, '个组件 )');
   }
 
   console.log('安装完成，共写入', totalFiles, '个组件。');
+
+  if (conflicts.length > 0) {
+    console.log('');
+    console.log('以下目标已存在同名文件，已跳过安装，请按需手动处理：');
+    for (const c of conflicts) {
+      console.log('  - 插件', c.pluginName + ':', c.sourceRelative, '→', c.destPath);
+    }
+    console.log('  可从插件仓库对应路径拷贝到上述目标路径，或保留现有文件。');
+  }
 }
 
 main();
