@@ -2,7 +2,8 @@
 /**
  * 将 cursor-plugins 仓库中的插件安装到目标项目的 .cursor/ 目录。
  * 支持多插件：按 marketplace.json 遍历，每个插件的 rules/agents/skills/commands
- * 直接按原文件名写入，不加前缀（多插件若有同名文件会互相覆盖）。
+ * 直接按原文件名写入，不加前缀。通过 .cursor/.cursor-plugins-installed.json 记录本脚本安装过的路径；
+ * 再次安装时：已由本脚本安装过的同插件文件会覆盖更新，其他同名路径视为冲突并跳过。
  *
  * 用法（在目标项目根目录执行）：
  *   npx .cursor/plugins/cursor-plugins
@@ -29,6 +30,8 @@ function getTargetRoot() {
   return process.cwd();
 }
 
+const MANIFEST_FILENAME = '.cursor-plugins-installed.json';
+
 function readMarketplace() {
   if (!fs.existsSync(MARKETPLACE_PATH)) {
     console.error('错误：未找到 .cursor-plugin/marketplace.json，请确认在插件仓库内运行或路径正确。');
@@ -43,6 +46,25 @@ function readMarketplace() {
   }
 }
 
+function loadManifest(targetRoot) {
+  const p = path.join(targetRoot, '.cursor', MANIFEST_FILENAME);
+  if (!fs.existsSync(p)) return { written: {} };
+  try {
+    const raw = fs.readFileSync(p, 'utf8');
+    const data = JSON.parse(raw);
+    return data.written ? data : { written: {} };
+  } catch (e) {
+    return { written: {} };
+  }
+}
+
+function saveManifest(targetRoot, manifest) {
+  const cursorDir = path.join(targetRoot, '.cursor');
+  ensureDir(cursorDir);
+  const p = path.join(cursorDir, MANIFEST_FILENAME);
+  fs.writeFileSync(p, JSON.stringify({ written: manifest.written }, null, 2), 'utf8');
+}
+
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
 }
@@ -52,36 +74,52 @@ function copyFile(src, dest) {
   fs.copyFileSync(src, dest);
 }
 
-function copyFlatDir(sourceDir, targetDir, component, pluginName, conflicts) {
+function copyFlatDir(sourceDir, targetDir, component, pluginName, targetRoot, manifest, conflicts) {
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) return 0;
   let count = 0;
   for (const name of fs.readdirSync(sourceDir)) {
     const src = path.join(sourceDir, name);
     if (!fs.statSync(src).isFile()) continue;
     const dest = path.join(targetDir, name);
+    const relPath = path.relative(targetRoot, dest);
     if (fs.existsSync(dest)) {
-      conflicts.push({ pluginName, component, sourceRelative: `${component}/${name}`, destPath: dest });
+      const prev = manifest.written[relPath];
+      if (prev === pluginName) {
+        copyFile(src, dest);
+        count++;
+      } else {
+        conflicts.push({ pluginName, component, sourceRelative: `${component}/${name}`, destPath: dest });
+      }
       continue;
     }
     copyFile(src, dest);
+    manifest.written[relPath] = pluginName;
     count++;
   }
   return count;
 }
 
-function copySkillsDir(sourceDir, targetDir, pluginName, conflicts) {
+function copySkillsDir(sourceDir, targetDir, pluginName, targetRoot, manifest, conflicts) {
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) return 0;
   let count = 0;
   for (const subdir of fs.readdirSync(sourceDir)) {
     const srcSub = path.join(sourceDir, subdir);
     if (!fs.statSync(srcSub).isDirectory()) continue;
     const destSub = path.join(targetDir, subdir);
+    const relPath = path.relative(targetRoot, destSub);
     if (fs.existsSync(destSub)) {
-      conflicts.push({ pluginName, component: 'skills', sourceRelative: `skills/${subdir}/`, destPath: destSub });
+      const prev = manifest.written[relPath];
+      if (prev === pluginName) {
+        copyDirRecursive(srcSub, destSub);
+        count++;
+      } else {
+        conflicts.push({ pluginName, component: 'skills', sourceRelative: `skills/${subdir}/`, destPath: destSub });
+      }
       continue;
     }
     ensureDir(destSub);
     copyDirRecursive(srcSub, destSub);
+    manifest.written[relPath] = pluginName;
     count++;
   }
   return count;
@@ -100,7 +138,7 @@ function copyDirRecursive(srcDir, destDir) {
   }
 }
 
-function installPlugin(sourcePath, targetRoot, pluginName, conflicts) {
+function installPlugin(sourcePath, targetRoot, pluginName, manifest, conflicts) {
   const cursorDir = path.join(targetRoot, '.cursor');
   let total = 0;
 
@@ -109,10 +147,10 @@ function installPlugin(sourcePath, targetRoot, pluginName, conflicts) {
     const destComp = path.join(cursorDir, comp);
 
     if (comp === 'skills') {
-      const n = copySkillsDir(srcComp, destComp, pluginName, conflicts);
+      const n = copySkillsDir(srcComp, destComp, pluginName, targetRoot, manifest, conflicts);
       if (n) total += n;
     } else {
-      const n = copyFlatDir(srcComp, destComp, comp, pluginName, conflicts);
+      const n = copyFlatDir(srcComp, destComp, comp, pluginName, targetRoot, manifest, conflicts);
       if (n) total += n;
     }
   }
@@ -132,6 +170,7 @@ function main() {
     return;
   }
 
+  const manifest = loadManifest(targetRoot);
   let totalFiles = 0;
   const conflicts = [];
   for (const entry of plugins) {
@@ -146,16 +185,17 @@ function main() {
       console.warn('跳过：插件目录不存在:', sourcePath);
       continue;
     }
-    const n = installPlugin(sourcePath, targetRoot, name, conflicts);
+    const n = installPlugin(sourcePath, targetRoot, name, manifest, conflicts);
     totalFiles += n;
     if (n) console.log('  已安装插件:', name, '(', n, '个组件 )');
   }
 
+  saveManifest(targetRoot, manifest);
   console.log('安装完成，共写入', totalFiles, '个组件。');
 
   if (conflicts.length > 0) {
     console.log('');
-    console.log('以下目标已存在同名文件，已跳过安装，请按需手动处理：');
+    console.log('以下目标已存在且非本脚本上次安装，已跳过，请按需手动处理：');
     for (const c of conflicts) {
       console.log('  - 插件', c.pluginName + ':', c.sourceRelative, '→', c.destPath);
     }
