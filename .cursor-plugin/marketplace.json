@@ -17,7 +17,7 @@
     {
       "name": "dev-lifecycle-wecom",
       "source": "dev-lifecycle-wecom",
-      "description": "开发生命周期自动落企微智能表格（需求→开发→测试→上线），支持本地台账降级 upsert 与产物附件挂载"
+      "description": "开发生命周期自动落企微智能表格（需求→开发→测试→上线），需求编号主键读校准 upsert，台账降级兜底，产物附件挂载"
     }
   ]
 }

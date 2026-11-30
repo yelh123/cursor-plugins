@@ -4,10 +4,11 @@
 
 ## 核心机制
 
-- **阶段→状态映射**：规划中 / 开发中 / 测试中 / 已上线，同一需求同一行随阶段流转。
-- **ledger 降级模式**：无「获取成员文档内容」读授权时，用本地台账 `scripts/ledger.py`（key→record_id，存 `~/.citybox-dev/lifecycle-ledger.json`）定位旧行走 update，查不到才 add。已实测「新建→同行状态流转」闭环。
-- **字段映射缓存**：`references/field-mapping.md` 记录已验证的底层 API 字段名（视图显示名≠底层名，如「需求PRD」底层是「附件」）。
-- 获读授权后升级：get_fields 刷新映射 + get_records 校准台账。
+- **upsert 主键 = 需求编号（REQ-xxx）**：get_records 按编号精确匹配定位旧行，同一需求同一行随阶段流转；新需求自动分配下一编号。
+- **阶段→状态映射**：规划中 / 待开发 / 开发中 / 测试中 / 已完成（上线）/ 已取消，以目标表实际选项为准。
+- **读校准主模式**：读授权（获取成员文档内容）已开通，get_fields 刷新字段映射 + get_records 校准 record_id。
+- **ledger 降级模式**：读授权过期时自动降级，用本地台账 `scripts/ledger.py`（key→record_id，存 `~/.citybox-dev/lifecycle-ledger.json`）定位旧行走 update，查不到才 add。已实测「新建→同行状态流转」闭环。
+- **字段映射缓存**：`references/field-mapping.md` 记录 get_fields 实测的权威字段结构（field_id / 类型 / 选项 id / 值格式）。
 
 ## 前置依赖（重要）
 
