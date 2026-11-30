@@ -8,6 +8,16 @@
       "source": "cursor-docs-openspec-plugin",
       "description": "OpenSpec 规格与用户手册工作流",
       "requiresOpenspec": true
+    },
+    {
+      "name": "citybox-dev",
+      "source": "citybox-dev",
+      "description": "CityBox 开发工作流套件：explore / research / plan / delegate / code-review / bug-fix / govern"
+    },
+    {
+      "name": "dev-lifecycle-wecom",
+      "source": "dev-lifecycle-wecom",
+      "description": "开发生命周期自动落企微智能表格（需求→开发→测试→上线），支持本地台账降级 upsert 与产物附件挂载"
     }
   ]
 }

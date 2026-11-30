@@ -1,0 +1,10 @@
+{
+  "name": "citybox-dev",
+  "displayName": "CityBox Dev Skills",
+  "version": "1.0.0",
+  "description": "CityBox 开发工作流套件：只读探索（explore）、深度调研（research）、方案与派发契约（plan）、CLI Agent 委托（delegate）、风险分级代码审查（code-review）、根因排错（bug-fix）、仓库治理（govern）",
+  "author": { "name": "CityBoxUni" },
+  "license": "MIT",
+  "keywords": ["citybox", "workflow", "code-review", "plan", "delegate", "govern"],
+  "skills": "./skills/"
+}

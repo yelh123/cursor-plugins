@@ -1,0 +1,9 @@
+{
+  "name": "dev-lifecycle-wecom",
+  "displayName": "Dev Lifecycle WeCom",
+  "version": "0.1.0",
+  "description": "把开发生命周期事件（需求→开发→测试→上线）upsert 到企业微信智能表格并挂载产物附件；无读授权时用本地台账（ledger.py）降级实现同行状态流转。写表需在宿主配置企微 MCP（wecom-mcp）",
+  "author": { "name": "CityBoxUni" },
+  "keywords": ["wecom", "smartsheet", "lifecycle", "ledger", "citybox"],
+  "skills": "./skills/"
+}
