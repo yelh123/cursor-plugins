@@ -1,7 +1,7 @@
 ---
 name: dev-lifecycle-wecom
 description: 把开发生命周期事件（需求→开发→测试→上线）自动 upsert 到企业微信智能表格并挂载产物附件。用于在 citybox-dev-skills 各阶段停止点或用户手动触发时落表；不用于生成 PRD 正文（转 create-requirements）、不用于代码审查（转 citybox-code-review）。
-version: 0.2.1
+version: 0.2.2
 ---
 
 # dev-lifecycle-wecom：开发生命周期 → 企微智能表格桥接
@@ -35,7 +35,7 @@ version: 0.2.1
    - 命中 → smartsheet_update_records 更新状态/时间/说明；同时把 record_id 回写 ledger（put，key=需求编号）。
    - 未命中 → 分配新编号（现有最大 REQ 序号 +1），smartsheet_add_records 新建（需求编号+需求描述+状态+优先级+提报时间+**所属模块**），返回 record_id 写 ledger。模块定位与关联写入姿势见 field-mapping.md「建需求的完整姿势」；用户未指定模块时询问，不猜。
    - get_records 不可用（读授权过期）→ 降级：ledger get 命中走 update，未命中走 add；回执中披露"ledger 降级模式，未做读校准"。
-4. **挂附件**：对每个 artifact 调 upload_doc_file 得 file_id，写入「附件」列（update_records）。文件命名含需求编号或标题。大文件 base64 会截断主会话上下文——压缩后委托子代理读取上传，按字节数校验。
+4. **挂附件与关联**：对每个 artifact 调 upload_doc_file 得 file_id，写入「附件」列（update_records）。文件命名含需求编号或标题。大文件 base64 会截断主会话上下文——压缩后委托子代理读取上传，按字节数校验。**所属模块等关联列 MCP 写不了（静默丢弃），必须用 wecom-cli records update 写 `[{"record_id":...}]`**，姿势见 field-mapping.md；写后必须回读验证。
 5. **回执**：输出需求编号、record_id、状态、附件名；降级模式须明确披露。
 
 ## 值格式速查
